@@ -1,0 +1,573 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --c-primary: #0C447C; --c-primary-light: #E6F1FB; --c-primary-mid: #378ADD;
+  --c-success: #3B6D11; --c-success-light: #EAF3DE; --c-success-mid: #639922;
+  --c-warn: #854F0B; --c-warn-light: #FAEEDA; --c-warn-mid: #EF9F27;
+  --c-danger: #A32D2D; --c-danger-light: #FCEBEB; --c-danger-mid: #E24B4A;
+  --c-purple: #3C3489; --c-purple-light: #EEEDFE; --c-purple-mid: #7F77DD;
+  --c-teal: #0F6E56; --c-teal-light: #E1F5EE; --c-teal-mid: #1D9E75;
+}
+.app { font-family: var(--font-sans); }
+.topbar { display:flex;align-items:center;justify-content:space-between;padding:0.85rem 1.25rem;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary);position:sticky;top:0;z-index:100; }
+.topbar-left { display:flex;align-items:center;gap:10px; }
+.logo-dot { width:10px;height:10px;border-radius:50%;background:var(--c-danger-mid);display:inline-block;animation:pulse 1.8s infinite; }
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.topbar h1 { font-size:15px;font-weight:500;color:var(--color-text-primary); }
+.week-badge { background:var(--c-primary-light);color:var(--c-primary);font-size:11px;padding:3px 10px;border-radius:20px;font-weight:500; }
+.topbar-meta { font-size:12px;color:var(--color-text-secondary); }
+
+.alert-banner { display:none;align-items:center;gap:10px;padding:8px 1.25rem;background:var(--c-danger-light);border-bottom:0.5px solid var(--c-danger-mid);font-size:13px;color:var(--c-danger); }
+.alert-banner.show { display:flex; }
+.alert-banner-icon { font-size:14px;font-weight:500; }
+.alert-banner-items { flex:1; }
+.alert-banner-item { display:inline-block;margin:2px 6px 2px 0;padding:2px 8px;background:var(--c-danger-mid);color:white;border-radius:4px;font-size:11px;font-weight:500;cursor:pointer; }
+.alert-banner-item.amber { background:var(--c-warn-mid); }
+
+.kpi-bar { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:0.85rem 1.25rem;border-bottom:0.5px solid var(--color-border-tertiary); }
+.kpi { background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:0.65rem 0.85rem; }
+.kpi-label { font-size:10px;color:var(--color-text-secondary);margin-bottom:3px; }
+.kpi-val { font-size:20px;font-weight:500; }
+.kpi-val.danger{color:var(--c-danger)} .kpi-val.warn{color:var(--c-warn)} .kpi-val.success{color:var(--c-success)} .kpi-val.info{color:var(--c-primary)} .kpi-val.purple{color:var(--c-purple)} .kpi-val.teal{color:var(--c-teal)}
+.kpi.alert-kpi { border:1px solid var(--c-danger-mid);background:var(--c-danger-light); }
+
+.main { display:grid;grid-template-columns:200px 1fr;min-height:580px; }
+.sidebar { border-right:0.5px solid var(--color-border-tertiary);padding:0.85rem 0;background:var(--color-background-primary); }
+.sidebar-label { font-size:10px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:0.8px;padding:0 1rem;margin-bottom:4px; }
+.sidebar-section { margin-bottom:1.1rem; }
+.nav-item { display:flex;align-items:center;justify-content:space-between;padding:6px 1rem;cursor:pointer;font-size:12px;color:var(--color-text-secondary);transition:background 0.1s; }
+.nav-item:hover { background:var(--color-background-secondary);color:var(--color-text-primary); }
+.nav-item.active { background:var(--c-primary-light);color:var(--c-primary);font-weight:500;border-left:2px solid var(--c-primary-mid); }
+.nav-badge { font-size:10px;font-weight:500;background:var(--color-background-secondary);color:var(--color-text-secondary);padding:1px 6px;border-radius:10px; }
+.nav-item.active .nav-badge { background:var(--c-primary);color:white; }
+.nav-badge.alert { background:var(--c-danger-mid);color:white; }
+.nav-badge.warn-badge { background:var(--c-warn-mid);color:white; }
+
+.content { padding:1.1rem;background:var(--color-background-tertiary);overflow:auto; }
+.content-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem; }
+.content-title { font-size:15px;font-weight:500;color:var(--color-text-primary); }
+.controls { display:flex;gap:6px;align-items:center; }
+.btn { font-size:12px;padding:5px 10px;border-radius:var(--border-radius-md);cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);transition:background 0.1s; }
+.btn:hover { background:var(--color-background-secondary); }
+.btn.primary { background:var(--c-primary);color:white;border-color:var(--c-primary); }
+.btn.primary:hover { background:var(--c-primary-light);color:var(--c-primary); }
+.btn.danger-btn { background:var(--c-danger-mid);color:white;border-color:var(--c-danger-mid); }
+select.filter { font-size:12px;padding:5px 8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans); }
+.search-input { font-size:12px;padding:5px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);width:180px; }
+
+.issue-table { width:100%;border-collapse:collapse;background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);overflow:hidden;font-size:12px;table-layout:fixed; }
+.issue-table thead tr { border-bottom:0.5px solid var(--color-border-tertiary); }
+.issue-table th { text-align:left;padding:8px 10px;font-size:10px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.6px;background:var(--color-background-secondary); }
+.issue-table td { padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:middle; }
+.issue-table tr:last-child td { border-bottom:none; }
+.issue-table tr:hover td { background:var(--color-background-secondary);cursor:pointer; }
+.issue-table tr.deadline-row td { background:var(--c-danger-light); }
+.issue-table tr.deadline-row:hover td { background:#f5c8c8; }
+.issue-table tr.deadline-warn-row td { background:var(--c-warn-light); }
+.issue-table tr.deadline-warn-row:hover td { background:#f5ddb0; }
+
+.status-pill { display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:10px;white-space:nowrap; }
+.status-open{background:var(--c-danger-light);color:var(--c-danger)} .status-progress{background:var(--c-warn-light);color:var(--c-warn)} .status-planning{background:var(--c-purple-light);color:var(--c-purple)} .status-resolved{background:var(--c-success-light);color:var(--c-success)} .status-monitoring{background:var(--c-teal-light);color:var(--c-teal)}
+.priority-dot { display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px; }
+.p-critical{background:var(--c-danger-mid)} .p-high{background:var(--c-warn-mid)} .p-medium{background:var(--c-primary-mid)} .p-low{background:var(--c-success-mid)}
+.category-tag { font-size:10px;padding:2px 6px;border-radius:4px;font-weight:500;display:inline-block; }
+.cat-overload{background:var(--c-danger-light);color:var(--c-danger)} .cat-voltage{background:var(--c-warn-light);color:var(--c-warn)} .cat-reinforce{background:var(--c-purple-light);color:var(--c-purple)} .cat-complaint{background:var(--c-primary-light);color:var(--c-primary)} .cat-defect{background:var(--c-teal-light);color:var(--c-teal)}
+
+.deadline-badge { display:inline-block;font-size:9px;font-weight:500;padding:2px 6px;border-radius:3px;white-space:nowrap; }
+.db-overdue{background:var(--c-danger-mid);color:white} .db-today{background:var(--c-danger-mid);color:white} .db-1day{background:var(--c-danger-mid);color:white} .db-2day{background:var(--c-warn-mid);color:white} .db-ok{color:var(--color-text-tertiary);font-size:10px}
+
+.progress-bar { height:4px;background:var(--color-background-secondary);border-radius:2px;overflow:hidden;width:70px; }
+.progress-fill { height:100%;border-radius:2px; }
+.progress-fill.danger{background:var(--c-danger-mid)} .progress-fill.warn{background:var(--c-warn-mid)} .progress-fill.success{background:var(--c-success-mid)} .progress-fill.info{background:var(--c-primary-mid)}
+.overdue-text { color:var(--c-danger);font-weight:500; }
+
+.panel { position:fixed;right:0;top:0;width:400px;height:100vh;background:var(--color-background-primary);border-left:0.5px solid var(--color-border-tertiary);padding:0;overflow-y:auto;z-index:200;transform:translateX(100%);transition:transform 0.22s; }
+.panel.open { transform:translateX(0); }
+.panel-header { padding:0.85rem 1.25rem;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--color-background-primary);z-index:10; }
+.panel-title { font-size:13px;font-weight:500; }
+.close-btn { cursor:pointer;font-size:18px;color:var(--color-text-secondary);background:none;border:none;font-family:var(--font-sans); }
+.panel-body { padding:1rem 1.25rem; }
+.field-group { margin-bottom:0.85rem; }
+.field-label { font-size:10px;color:var(--color-text-secondary);margin-bottom:3px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px; }
+.field-val { font-size:13px;color:var(--color-text-primary); }
+.update-thread { margin-top:0.5rem; }
+.update-entry { border-left:2px solid var(--color-border-tertiary);padding:5px 10px;margin-bottom:7px; }
+.update-entry.latest { border-color:var(--c-primary-mid); }
+.update-date { font-size:10px;color:var(--color-text-tertiary);margin-bottom:2px; }
+.update-text { font-size:12px;color:var(--color-text-secondary); }
+.update-author { font-size:10px;color:var(--color-text-tertiary);margin-top:2px; }
+.section-divider { font-size:11px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary);padding-bottom:5px;margin:0.85rem 0 0.65rem; }
+.team-chip { display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;background:var(--color-background-secondary);color:var(--color-text-secondary);margin:2px; }
+.source-tag { display:inline-block;font-size:10px;padding:1px 6px;border-radius:4px;background:var(--color-background-secondary);color:var(--color-text-secondary); }
+.week-chip { font-size:9px;background:var(--color-background-secondary);color:var(--color-text-tertiary);padding:1px 5px;border-radius:10px; }
+.update-input { width:100%;font-size:12px;padding:7px 9px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);margin-bottom:6px;resize:vertical;min-height:60px; }
+.deadline-alert-panel { background:var(--c-danger-light);border:0.5px solid var(--c-danger-mid);border-radius:var(--border-radius-md);padding:10px 12px;margin-bottom:12px; }
+.deadline-alert-panel.amber { background:var(--c-warn-light);border-color:var(--c-warn-mid); }
+.deadline-alert-title { font-size:11px;font-weight:500;color:var(--c-danger);margin-bottom:4px; }
+.deadline-alert-panel.amber .deadline-alert-title { color:var(--c-warn); }
+.deadline-alert-body { font-size:12px;color:var(--c-danger); }
+.deadline-alert-panel.amber .deadline-alert-body { color:var(--c-warn); }
+
+.modal-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:300;display:none;align-items:flex-start;justify-content:center;padding-top:60px; }
+.modal-overlay.open { display:flex; }
+.modal { background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-secondary);width:520px;max-height:80vh;overflow-y:auto; }
+.modal-header { padding:0.85rem 1.25rem;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;justify-content:space-between;align-items:center; }
+.modal-body { padding:1.1rem;display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+.modal-body .full { grid-column:1/-1; }
+.form-label { font-size:10px;color:var(--color-text-secondary);margin-bottom:3px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px; }
+input[type=text], input[type=date], textarea, select.form-select { width:100%;font-size:12px;padding:7px 9px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans); }
+textarea { resize:vertical;min-height:60px; }
+.modal-footer { padding:0.85rem 1.25rem;border-top:0.5px solid var(--color-border-tertiary);display:flex;justify-content:flex-end;gap:8px; }
+.ai-btn { font-size:11px;padding:4px 9px;border-radius:var(--border-radius-md);cursor:pointer;border:0.5px solid var(--c-purple-mid);background:var(--c-purple-light);color:var(--c-purple);font-family:var(--font-sans); }
+.empty-state { text-align:center;padding:3rem 1rem;color:var(--color-text-secondary);font-size:13px; }
+</style>
+
+<div class="app">
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="logo-dot"></span>
+    <h1>Grid Ops Tracker</h1>
+    <span class="week-badge" id="weekLabel"></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;">
+    <span class="topbar-meta" id="dateLabel"></span>
+    <button class="btn primary" onclick="openAddModal()">+ New Issue</button>
+    <button class="ai-btn" onclick="askAI()">Ask AI ↗</button>
+  </div>
+</div>
+
+<div class="alert-banner" id="alertBanner">
+  <span class="alert-banner-icon">DEADLINE ALERT</span>
+  <div class="alert-banner-items" id="alertItems"></div>
+</div>
+
+<div class="kpi-bar">
+  <div class="kpi"><div class="kpi-label">Total Active</div><div class="kpi-val info" id="kpiTotal">0</div></div>
+  <div class="kpi"><div class="kpi-label">Overloaded TXs</div><div class="kpi-val danger" id="kpiOverload">0</div></div>
+  <div class="kpi"><div class="kpi-label">Low Voltage</div><div class="kpi-val warn" id="kpiVoltage">0</div></div>
+  <div class="kpi"><div class="kpi-label">Reinforcements</div><div class="kpi-val purple" id="kpiReinforce">0</div></div>
+  <div class="kpi"><div class="kpi-label">Complaints</div><div class="kpi-val info" id="kpiComplaint">0</div></div>
+  <div class="kpi"><div class="kpi-label">Resolved/Week</div><div class="kpi-val success" id="kpiResolved">0</div></div>
+  <div class="kpi alert-kpi" id="kpiDeadlineBox"><div class="kpi-label">Due Soon / Overdue</div><div class="kpi-val danger" id="kpiDeadline">0</div></div>
+</div>
+
+<div class="main">
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">View</div>
+    <div class="nav-item active" onclick="setView('all',this)" id="nav-all">All Issues <span class="nav-badge" id="nb-all">0</span></div>
+    <div class="nav-item" onclick="setView('overload',this)">Overloaded TX <span class="nav-badge alert" id="nb-overload">0</span></div>
+    <div class="nav-item" onclick="setView('voltage',this)">Low Voltage Lines <span class="nav-badge" id="nb-voltage">0</span></div>
+    <div class="nav-item" onclick="setView('reinforce',this)">Reinforcements <span class="nav-badge" id="nb-reinforce">0</span></div>
+    <div class="nav-item" onclick="setView('complaint',this)">Complaints <span class="nav-badge" id="nb-complaint">0</span></div>
+    <div class="nav-item" onclick="setView('defect',this)">Network Defects <span class="nav-badge" id="nb-defect">0</span></div>
+    <div class="nav-item" onclick="setView('deadline',this)" id="nav-deadline">Deadlines Due Soon <span class="nav-badge warn-badge" id="nb-deadline">0</span></div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">By Status</div>
+    <div class="nav-item" onclick="setStatus('Open')">Open</div>
+    <div class="nav-item" onclick="setStatus('In Progress')">In Progress</div>
+    <div class="nav-item" onclick="setStatus('Planning')">Planning</div>
+    <div class="nav-item" onclick="setStatus('Monitoring')">Monitoring</div>
+    <div class="nav-item" onclick="setStatus('Resolved')">Resolved</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Teams</div>
+    <div class="nav-item" onclick="filterTeam('Planning')">Planning Team</div>
+    <div class="nav-item" onclick="filterTeam('Execution')">Execution Team</div>
+    <div class="nav-item" onclick="filterTeam('Operations')">Operations</div>
+    <div class="nav-item" onclick="filterTeam('Customer')">Customer Services</div>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Actions</div>
+    <div class="nav-item" onclick="exportCSV()">Export CSV</div>
+    <div class="nav-item" onclick="showWeeklyReport()">Weekly Report ↗</div>
+    <div class="nav-item" onclick="clearFilters()">Clear Filters</div>
+  </div>
+</div>
+
+<div class="content">
+  <div class="content-header">
+    <span class="content-title" id="viewTitle">All Active Issues</span>
+    <div class="controls">
+      <input class="search-input" type="text" placeholder="Search ID, title, location..." oninput="searchIssues(this.value)" />
+      <select class="filter" onchange="filterPriority(this.value)">
+        <option value="">All Priorities</option>
+        <option value="Critical">Critical</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
+    </div>
+  </div>
+  <table class="issue-table" id="issueTable">
+    <thead><tr>
+      <th style="width:72px">ID</th>
+      <th style="width:185px">Issue / Location</th>
+      <th style="width:88px">Category</th>
+      <th style="width:90px">Status</th>
+      <th style="width:72px">Priority</th>
+      <th style="width:82px">Team</th>
+      <th style="width:110px">Deadline / Age</th>
+      <th style="width:85px">Progress</th>
+      <th style="width:50px"></th>
+    </tr></thead>
+    <tbody id="issueBody"></tbody>
+  </table>
+</div>
+</div>
+</div>
+
+<div class="panel" id="detailPanel">
+  <div class="panel-header">
+    <span class="panel-title" id="panelTitle">Issue Detail</span>
+    <button class="close-btn" onclick="closePanel()">×</button>
+  </div>
+  <div class="panel-body" id="panelBody"></div>
+</div>
+
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span style="font-size:13px;font-weight:500" id="modalHeading">Add New Issue</span>
+      <button class="close-btn" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="full"><div class="form-label">Issue Title / Description</div><input type="text" id="f-title" placeholder="e.g. TX-14 overloaded on Nasinu feeder" /></div>
+      <div><div class="form-label">Category</div>
+        <select class="form-select" id="f-cat">
+          <option value="overload">Overloaded Transformer</option>
+          <option value="voltage">Low Voltage Line</option>
+          <option value="reinforce">System Reinforcement</option>
+          <option value="complaint">Customer Complaint</option>
+          <option value="defect">Network Defect</option>
+        </select>
+      </div>
+      <div><div class="form-label">Priority</div>
+        <select class="form-select" id="f-priority">
+          <option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option>
+        </select>
+      </div>
+      <div><div class="form-label">Assigned Team</div>
+        <select class="form-select" id="f-team">
+          <option>Operations</option><option>Planning</option><option>Execution</option><option>Customer</option>
+        </select>
+      </div>
+      <div><div class="form-label">Source</div>
+        <select class="form-select" id="f-source">
+          <option>Internal Inspection</option><option>Customer Email</option><option>Social Media</option>
+          <option>Employee Report</option><option>SCADA Alarm</option><option>Walk-down Survey</option>
+        </select>
+      </div>
+      <div><div class="form-label">Feeder / Location</div><input type="text" id="f-location" placeholder="e.g. Nasinu F3, Samabula" /></div>
+      <div><div class="form-label">Responsible Engineer</div><input type="text" id="f-engineer" placeholder="Name" /></div>
+      <div><div class="form-label">Target Date (YYYY-MM-DD)</div><input type="date" id="f-target" /></div>
+      <div class="full"><div class="form-label">Initial Notes</div><textarea id="f-notes" placeholder="Describe the issue, observed symptoms, or complaint details..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" onclick="saveIssue()">Add Issue</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const today = new Date();
+today.setHours(0,0,0,0);
+const weekNum = Math.ceil((Math.floor((today - new Date(today.getFullYear(),0,1))/86400000)+1)/7);
+document.getElementById('weekLabel').textContent = 'Week ' + weekNum + ' / ' + today.getFullYear();
+document.getElementById('dateLabel').textContent = today.toLocaleDateString('en-FJ',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+const CATS = {overload:'Overloaded TX',voltage:'Low Voltage',reinforce:'Reinforcement',complaint:'Complaint',defect:'Defect'};
+const CAT_CLASS = {overload:'cat-overload',voltage:'cat-voltage',reinforce:'cat-reinforce',complaint:'cat-complaint',defect:'cat-defect'};
+const STATUS_CLASS = {'Open':'status-open','In Progress':'status-progress','Planning':'status-planning','Resolved':'status-resolved','Monitoring':'status-monitoring'};
+const PRIO_CLASS = {Critical:'p-critical',High:'p-high',Medium:'p-medium',Low:'p-low'};
+
+// Deadline helper — returns { days, label, cls, rowCls }
+function getDeadlineInfo(issue) {
+  if (!issue.targetDate || issue.status === 'Resolved') return null;
+  const td = new Date(issue.targetDate); td.setHours(0,0,0,0);
+  const diff = Math.round((td - today) / 86400000);
+  if (diff < 0) return { diff, label: 'OVERDUE', cls: 'db-overdue', rowCls: 'deadline-row', alertClass: '' };
+  if (diff === 0) return { diff, label: 'DUE TODAY', cls: 'db-today', rowCls: 'deadline-row', alertClass: '' };
+  if (diff === 1) return { diff, label: 'DUE TOMORROW', cls: 'db-1day', rowCls: 'deadline-row', alertClass: '' };
+  if (diff === 2) return { diff, label: 'DUE IN 2 DAYS', cls: 'db-2day', rowCls: 'deadline-warn-row', alertClass: 'amber' };
+  return { diff, label: issue.targetDate, cls: 'db-ok', rowCls: '', alertClass: null };
+}
+
+function getAge(created) {
+  const d = new Date(created); d.setHours(0,0,0,0);
+  return Math.round((today - d) / 86400000);
+}
+
+// Sample data — targetDate now uses YYYY-MM-DD
+const todayStr = today.toISOString().slice(0,10);
+const d1 = new Date(today); d1.setDate(today.getDate()+1);
+const d2 = new Date(today); d2.setDate(today.getDate()+2);
+const d7 = new Date(today); d7.setDate(today.getDate()+7);
+const dm3 = new Date(today); dm3.setDate(today.getDate()-3);
+const d14 = new Date(today); d14.setDate(today.getDate()+14);
+const d30 = new Date(today); d30.setDate(today.getDate()+30);
+const d60 = new Date(today); d60.setDate(today.getDate()+60);
+const d90 = new Date(today); d90.setDate(today.getDate()+90);
+const d120 = new Date(today); d120.setDate(today.getDate()+120);
+const d180 = new Date(today); d180.setDate(today.getDate()+180);
+const fmt = dt => dt.toISOString().slice(0,10);
+
+let issues = [
+  {id:'GRD-001',title:'TX-14 Nasinu overloaded 148% peak load',cat:'overload',status:'In Progress',priority:'Critical',team:'Operations',source:'SCADA Alarm',location:'Nasinu F3',engineer:'A. Nair',targetDate:fmt(d1),progress:30,created:fmt(new Date(today.getTime()-16*86400000)),updates:[{date:todayStr,text:'Load still at 141% after partial transfer. Seeking approval for emergency TX swap.',author:'A. Nair'},{date:fmt(new Date(today.getTime()-7*86400000)),text:'Temporary load transfer to TX-16 attempted — partial relief only.',author:'A. Nair'}]},
+  {id:'GRD-002',title:'Low voltage complaints — Samabula Rd section',cat:'voltage',status:'Open',priority:'High',team:'Planning',source:'Customer Email',location:'Samabula Rd',engineer:'R. Singh',targetDate:fmt(d2),progress:10,created:fmt(new Date(today.getTime()-23*86400000)),updates:[{date:fmt(new Date(today.getTime()-7*86400000)),text:'Voltage at 195V. Long LV run from TX-08, undersized conductor confirmed.',author:'R. Singh'}]},
+  {id:'GRD-003',title:'Feeder relocation — Suva CBD ring main upgrade',cat:'reinforce',status:'Planning',priority:'High',team:'Planning',source:'Internal Inspection',location:'Suva CBD',engineer:'M. Chand',targetDate:fmt(d120),progress:45,created:fmt(new Date(today.getTime()-63*86400000)),updates:[{date:todayStr,text:'Design 60% complete. Material list submitted for procurement.',author:'M. Chand'},{date:fmt(new Date(today.getTime()-21*86400000)),text:'Route survey done. Three feasible paths identified.',author:'Survey Team'}]},
+  {id:'GRD-004',title:'Street light outage — Queens Rd km 12-18',cat:'defect',status:'In Progress',priority:'Medium',team:'Operations',source:'Social Media',location:'Queens Rd',engineer:'T. Vueti',targetDate:fmt(d7),progress:60,created:fmt(new Date(today.getTime()-9*86400000)),updates:[{date:todayStr,text:'6 of 14 faults repaired. 8 remaining need pole replacement — materials ordered.',author:'T. Vueti'}]},
+  {id:'GRD-005',title:'Repeated tripping TX-22 Lami industrial zone',cat:'overload',status:'In Progress',priority:'Critical',team:'Operations',source:'Employee Report',location:'Lami F2',engineer:'J. Prasad',targetDate:fmt(dm3),progress:25,created:fmt(new Date(today.getTime()-12*86400000)),updates:[{date:todayStr,text:'Three trips this week. Capacitor bank inspection: 2 failed units. Replacement ordered.',author:'J. Prasad'}]},
+  {id:'GRD-006',title:'Customer complaint — voltage fluctuation Raiwaqa',cat:'complaint',status:'Open',priority:'Medium',team:'Customer',source:'Customer Email',location:'Raiwaqa',engineer:'Customer Svc',targetDate:fmt(d14),progress:5,created:fmt(new Date(today.getTime()-4*86400000)),updates:[{date:fmt(new Date(today.getTime()-4*86400000)),text:'Complaint received. Ticket logged. Field inspection scheduled next week.',author:'Call Centre'}]},
+  {id:'GRD-007',title:'New TX installation — Tacirua East growth area',cat:'reinforce',status:'Planning',priority:'Medium',team:'Planning',source:'Internal Inspection',location:'Tacirua East',engineer:'M. Chand',targetDate:fmt(d90),progress:20,created:fmt(new Date(today.getTime()-38*86400000)),updates:[{date:fmt(new Date(today.getTime()-8*86400000)),text:'Load growth confirms 2x315kVA needed. Site options under review.',author:'M. Chand'}]},
+  {id:'GRD-008',title:'Corroded LV poles — Cunningham Rd',cat:'defect',status:'Monitoring',priority:'Low',team:'Operations',source:'Walk-down Survey',location:'Cunningham Rd',engineer:'T. Vueti',targetDate:fmt(d30),progress:80,created:fmt(new Date(today.getTime()-18*86400000)),updates:[{date:todayStr,text:'12 poles replaced. 3 remaining deferred — access issues. Monitoring.',author:'T. Vueti'}]},
+  {id:'GRD-009',title:'Low voltage — Vatuwaqa estate whole street',cat:'voltage',status:'Open',priority:'High',team:'Planning',source:'Social Media',location:'Vatuwaqa',engineer:'R. Singh',targetDate:fmt(d14),progress:15,created:fmt(new Date(today.getTime()-7*86400000)),updates:[{date:todayStr,text:'22 households affected. Facebook complaint escalated. Volt survey deployed.',author:'R. Singh'}]},
+  {id:'GRD-010',title:'HV line upgrade — Suva-Nausori corridor',cat:'reinforce',status:'Planning',priority:'High',team:'Execution',source:'Internal Inspection',location:'Suva-Nausori',engineer:'B. Deo',targetDate:fmt(d180),progress:35,created:fmt(new Date(today.getTime()-108*86400000)),updates:[{date:fmt(new Date(today.getTime()-6*86400000)),text:'Detailed design approved. Tendering process initiated.',author:'B. Deo'}]},
+  {id:'GRD-011',title:'Meter tampering complaint — Kinoya',cat:'complaint',status:'Open',priority:'Medium',team:'Customer',source:'Employee Report',location:'Kinoya',engineer:'Customer Svc',targetDate:fmt(d7),progress:0,created:fmt(new Date(today.getTime()-1*86400000)),updates:[]},
+  {id:'GRD-012',title:'TX-07 oil leak detected — Toorak substation',cat:'defect',status:'In Progress',priority:'Critical',team:'Operations',source:'Internal Inspection',location:'Toorak Sub',engineer:'A. Nair',targetDate:fmt(d2),progress:50,created:fmt(new Date(today.getTime()-3*86400000)),updates:[{date:todayStr,text:'Oil containment deployed. Maintenance replacing gaskets. TX energised at reduced load.',author:'A. Nair'}]},
+];
+
+let currentView='all', currentStatusFilter='', currentTeamFilter='', currentPriorityFilter='', currentSearch='';
+
+function getDueSoon() {
+  return issues.filter(i => {
+    if (i.status === 'Resolved' || !i.targetDate) return false;
+    const di = getDeadlineInfo(i);
+    return di && di.alertClass !== null;
+  });
+}
+
+function renderAlertBanner() {
+  const due = getDueSoon();
+  const banner = document.getElementById('alertBanner');
+  const items = document.getElementById('alertItems');
+  if (!due.length) { banner.classList.remove('show'); return; }
+  banner.classList.add('show');
+  items.innerHTML = due.map(i => {
+    const di = getDeadlineInfo(i);
+    return `<span class="alert-banner-item ${di.alertClass==='amber'?'amber':''}" onclick="openPanel('${i.id}')">${i.id}: ${di.label}</span>`;
+  }).join('');
+}
+
+function getFilteredIssues() {
+  return issues.filter(i => {
+    if (currentView === 'deadline') {
+      if (i.status === 'Resolved') return false;
+      const di = getDeadlineInfo(i);
+      return di && di.alertClass !== null;
+    }
+    if (currentView !== 'all' && i.cat !== currentView) return false;
+    if (currentStatusFilter && i.status !== currentStatusFilter) return false;
+    if (currentTeamFilter && i.team !== currentTeamFilter) return false;
+    if (currentPriorityFilter && i.priority !== currentPriorityFilter) return false;
+    if (currentSearch) {
+      const q = currentSearch.toLowerCase();
+      if (!i.title.toLowerCase().includes(q) && !i.id.toLowerCase().includes(q) && !i.location.toLowerCase().includes(q)) return false;
+    }
+    if (currentView==='all' && !currentStatusFilter && !currentTeamFilter && !currentSearch && !currentPriorityFilter) return i.status !== 'Resolved';
+    return true;
+  });
+}
+
+function renderTable() {
+  const filtered = getFilteredIssues();
+  const tbody = document.getElementById('issueBody');
+  if (!filtered.length) { tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state">No issues match the current filter.</div></td></tr>'; updateKPIs(); updateNavBadges(); renderAlertBanner(); return; }
+
+  tbody.innerHTML = filtered.map(i => {
+    const age = getAge(i.created);
+    const di = getDeadlineInfo(i);
+    const rowCls = di ? di.rowCls : '';
+    const progColor = i.progress>=80?'success':i.priority==='Critical'?'danger':i.progress>=40?'info':'warn';
+    let deadlineCell = '';
+    if (di) {
+      if (di.cls === 'db-ok') {
+        deadlineCell = `<span class="${di.cls}">${di.label}</span><br><span style="font-size:10px;color:var(--color-text-tertiary)">${age}d open</span>`;
+      } else {
+        deadlineCell = `<span class="deadline-badge ${di.cls}">${di.label}</span><br><span style="font-size:10px;color:var(--color-text-tertiary)">${age}d open</span>`;
+      }
+    } else {
+      const ageClass = (age>30 && i.status!=='Resolved') ? 'overdue-text' : '';
+      deadlineCell = `<span class="${ageClass}" style="font-size:11px">${age}d open</span>`;
+    }
+    return `<tr class="${rowCls}" onclick="openPanel('${i.id}')">
+      <td style="font-size:10px;font-family:var(--font-mono);color:var(--color-text-secondary)">${i.id}</td>
+      <td style="font-weight:500;font-size:12px">${i.title.length>45?i.title.slice(0,45)+'…':i.title}</td>
+      <td><span class="category-tag ${CAT_CLASS[i.cat]}">${CATS[i.cat]}</span></td>
+      <td><span class="status-pill ${STATUS_CLASS[i.status]}">${i.status}</span></td>
+      <td><span class="priority-dot ${PRIO_CLASS[i.priority]}"></span>${i.priority}</td>
+      <td style="font-size:11px;color:var(--color-text-secondary)">${i.team}</td>
+      <td>${deadlineCell}</td>
+      <td><div style="display:flex;align-items:center;gap:5px"><div class="progress-bar"><div class="progress-fill ${progColor}" style="width:${i.progress}%"></div></div><span style="font-size:10px;color:var(--color-text-secondary)">${i.progress}%</span></div></td>
+      <td><button class="btn" style="font-size:10px;padding:3px 7px" onclick="event.stopPropagation();openPanel('${i.id}')">Detail</button></td>
+    </tr>`;
+  }).join('');
+  updateKPIs(); updateNavBadges(); renderAlertBanner();
+}
+
+function updateKPIs() {
+  const active = issues.filter(i=>i.status!=='Resolved');
+  document.getElementById('kpiTotal').textContent = active.length;
+  document.getElementById('kpiOverload').textContent = active.filter(i=>i.cat==='overload').length;
+  document.getElementById('kpiVoltage').textContent = active.filter(i=>i.cat==='voltage').length;
+  document.getElementById('kpiReinforce').textContent = active.filter(i=>i.cat==='reinforce').length;
+  document.getElementById('kpiComplaint').textContent = active.filter(i=>i.cat==='complaint').length;
+  const wkStart = new Date(today); wkStart.setDate(today.getDate()-7);
+  document.getElementById('kpiResolved').textContent = issues.filter(i=>i.status==='Resolved'&&new Date(i.created)>=wkStart).length;
+  const dueSoon = getDueSoon().length;
+  document.getElementById('kpiDeadline').textContent = dueSoon;
+  document.getElementById('kpiDeadlineBox').style.display = 'block';
+}
+
+function updateNavBadges() {
+  const active = issues.filter(i=>i.status!=='Resolved');
+  document.getElementById('nb-all').textContent = active.length;
+  document.getElementById('nb-overload').textContent = active.filter(i=>i.cat==='overload').length;
+  document.getElementById('nb-voltage').textContent = active.filter(i=>i.cat==='voltage').length;
+  document.getElementById('nb-reinforce').textContent = active.filter(i=>i.cat==='reinforce').length;
+  document.getElementById('nb-complaint').textContent = active.filter(i=>i.cat==='complaint').length;
+  document.getElementById('nb-defect').textContent = active.filter(i=>i.cat==='defect').length;
+  document.getElementById('nb-deadline').textContent = getDueSoon().length;
+}
+
+function setView(v,el) {
+  currentView=v; currentStatusFilter=''; currentTeamFilter='';
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const titles={all:'All Active Issues',overload:'Overloaded Transformers',voltage:'Low Voltage Lines',reinforce:'System Reinforcements',complaint:'Customer Complaints',defect:'Network Defects',deadline:'Deadlines Due Soon / Overdue'};
+  document.getElementById('viewTitle').textContent=titles[v]||v;
+  renderTable();
+}
+function setStatus(s){currentStatusFilter=s;currentView='all';document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.getElementById('viewTitle').textContent='Status: '+s;renderTable();}
+function filterTeam(t){currentTeamFilter=t;currentView='all';document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));document.getElementById('viewTitle').textContent='Team: '+t;renderTable();}
+function filterPriority(p){currentPriorityFilter=p;renderTable();}
+function searchIssues(q){currentSearch=q;renderTable();}
+function clearFilters(){currentView='all';currentStatusFilter='';currentTeamFilter='';currentPriorityFilter='';currentSearch='';document.querySelector('.search-input').value='';document.querySelector('.filter').value='';setView('all',document.getElementById('nav-all'));}
+
+function openPanel(id) {
+  const i = issues.find(x=>x.id===id); if(!i) return;
+  document.getElementById('panelTitle').textContent = i.id + ' — ' + CATS[i.cat];
+  const age = getAge(i.created);
+  const di = getDeadlineInfo(i);
+
+  let deadlineAlertHtml = '';
+  if (di && di.cls !== 'db-ok') {
+    const isRed = di.alertClass !== 'amber';
+    deadlineAlertHtml = `<div class="deadline-alert-panel${isRed?'':' amber'}">
+      <div class="deadline-alert-title">${di.label}</div>
+      <div class="deadline-alert-body">Target date: ${i.targetDate}${di.diff < 0 ? ' — ' + Math.abs(di.diff) + ' days past deadline' : di.diff === 0 ? ' — Due today' : ' — ' + di.diff + ' day(s) remaining'}</div>
+    </div>`;
+  }
+
+  document.getElementById('panelBody').innerHTML = `
+    ${deadlineAlertHtml}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:0.85rem">
+      <span class="status-pill ${STATUS_CLASS[i.status]}">${i.status}</span>
+      <span class="category-tag ${CAT_CLASS[i.cat]}">${CATS[i.cat]}</span>
+      <span class="team-chip">${i.team}</span>
+      <span class="source-tag">${i.source}</span>
+    </div>
+    <div class="field-group"><div class="field-label">Title</div><div class="field-val" style="font-weight:500">${i.title}</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field-group"><div class="field-label">Location</div><div class="field-val">${i.location||'—'}</div></div>
+      <div class="field-group"><div class="field-label">Engineer</div><div class="field-val">${i.engineer||'—'}</div></div>
+      <div class="field-group"><div class="field-label">Priority</div><div class="field-val"><span class="priority-dot ${PRIO_CLASS[i.priority]}"></span>${i.priority}</div></div>
+      <div class="field-group"><div class="field-label">Target Date</div><div class="field-val">${i.targetDate||'—'}</div></div>
+      <div class="field-group"><div class="field-label">Opened</div><div class="field-val">${i.created}</div></div>
+      <div class="field-group"><div class="field-label">Age</div><div class="field-val ${age>30&&i.status!=='Resolved'?'overdue-text':''}">${age} days</div></div>
+    </div>
+    <div class="field-group"><div class="field-label">Progress</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px">
+        <input type="range" min="0" max="100" value="${i.progress}" step="5" style="flex:1" oninput="updateProgress('${i.id}',this.value,document.getElementById('po-${i.id}'))" />
+        <span id="po-${i.id}" style="font-size:13px;font-weight:500;min-width:36px">${i.progress}%</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0.85rem">
+      <div><div class="form-label" style="font-size:10px;color:var(--color-text-secondary);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.5px">Status</div>
+        <select class="form-select" onchange="updateStatus('${i.id}',this.value)" style="width:100%;font-size:12px;padding:6px 8px">
+          ${['Open','In Progress','Planning','Monitoring','Resolved'].map(s=>`<option ${s===i.status?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+      <div><div class="form-label" style="font-size:10px;color:var(--color-text-secondary);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.5px">Update Target Date</div>
+        <input type="date" value="${i.targetDate||''}" style="width:100%;font-size:12px;padding:6px 8px" onchange="updateTargetDate('${i.id}',this.value)" />
+      </div>
+    </div>
+    <div class="section-divider">Weekly Update Thread</div>
+    <textarea class="update-input" id="upd-${i.id}" placeholder="Add this week's update — actions taken, next steps, team name..."></textarea>
+    <button class="btn primary" style="width:100%;margin-bottom:0.85rem" onclick="addUpdate('${i.id}')">Post Update</button>
+    <div class="update-thread">${!i.updates.length?'<div style="font-size:12px;color:var(--color-text-tertiary)">No updates yet.</div>':i.updates.map((u,idx)=>`<div class="update-entry ${idx===0?'latest':''}"><div class="update-date">${u.date} <span class="week-chip">W${Math.ceil((Math.floor((new Date(u.date)-new Date(new Date(u.date).getFullYear(),0,1))/86400000)+1)/7)}</span></div><div class="update-text">${u.text}</div><div class="update-author">${u.author}</div></div>`).join('')}</div>
+    <div style="margin-top:0.85rem;display:flex;gap:6px">
+      <button class="btn" onclick="markResolved('${i.id}')" style="flex:1">Mark Resolved</button>
+      <button class="btn danger-btn" onclick="deleteIssue('${i.id}')" style="flex:0">Remove</button>
+    </div>
+  `;
+  document.getElementById('detailPanel').classList.add('open');
+}
+
+function closePanel(){document.getElementById('detailPanel').classList.remove('open');}
+function updateProgress(id,val,el){const i=issues.find(x=>x.id===id);if(i){i.progress=parseInt(val);el.textContent=val+'%';renderTable();}}
+function updateStatus(id,val){const i=issues.find(x=>x.id===id);if(i){i.status=val;renderTable();openPanel(id);}}
+function updateTargetDate(id,val){const i=issues.find(x=>x.id===id);if(i){i.targetDate=val;renderTable();openPanel(id);}}
+function markResolved(id){const i=issues.find(x=>x.id===id);if(i){i.status='Resolved';i.progress=100;closePanel();renderTable();}}
+function deleteIssue(id){if(confirm('Remove this issue?')){issues=issues.filter(x=>x.id!==id);closePanel();renderTable();}}
+
+function addUpdate(id,text){
+  const i=issues.find(x=>x.id===id); if(!i) return;
+  const el=document.getElementById('upd-'+id);
+  const txt=text||(el&&el.value.trim()); if(!txt) return;
+  i.updates.unshift({date:todayStr,text:txt,author:'You'});
+  if(el) el.value='';
+  openPanel(id); renderTable();
+}
+
+function openAddModal(){document.getElementById('f-target').value='';document.getElementById('addModal').classList.add('open');}
+function closeModal(){document.getElementById('addModal').classList.remove('open');}
+
+function saveIssue(){
+  const title=document.getElementById('f-title').value.trim();
+  if(!title){alert('Please enter an issue title.');return;}
+  const newId='GRD-'+String(issues.length+1).padStart(3,'0');
+  issues.unshift({
+    id:newId, title, cat:document.getElementById('f-cat').value,
+    status:'Open', priority:document.getElementById('f-priority').value,
+    team:document.getElementById('f-team').value, source:document.getElementById('f-source').value,
+    location:document.getElementById('f-location').value, engineer:document.getElementById('f-engineer').value,
+    targetDate:document.getElementById('f-target').value||'',
+    progress:0, created:todayStr,
+    updates:document.getElementById('f-notes').value.trim()?[{date:todayStr,text:document.getElementById('f-notes').value.trim(),author:'You'}]:[]
+  });
+  closeModal(); renderTable();
+  ['f-title','f-notes','f-location','f-engineer'].forEach(id=>{document.getElementById(id).value='';});
+}
+
+function exportCSV(){
+  const rows=[['ID','Title','Category','Status','Priority','Team','Location','Engineer','Target Date','Deadline Status','Progress%','Created','Age(days)','Last Update']];
+  issues.forEach(i=>{
+    const age=getAge(i.created);
+    const di=getDeadlineInfo(i);
+    const dlStatus=di?(di.cls==='db-ok'?'OK':di.label):'No date set';
+    const lastUpd=i.updates.length?i.updates[0].text.slice(0,80):'';
+    rows.push([i.id,i.title,CATS[i.cat],i.status,i.priority,i.team,i.location||'',i.engineer||'',i.targetDate||'',dlStatus,i.progress,i.created,age,lastUpd]);
+  });
+  const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='GridOpsTracker_Week'+weekNum+'_2026.csv';a.click();
+}
+
+function showWeeklyReport(){
+  const active=issues.filter(i=>i.status!=='Resolved');
+  const due=getDueSoon();
+  sendPrompt('Generate a professional weekly grid operations report for Week '+weekNum+'. Active issues: '+active.length+'. DEADLINE ALERTS: '+due.map(i=>i.id+' ('+getDeadlineInfo(i).label+')').join(', ')+'. Issues: '+active.map(i=>i.id+' ['+i.priority+'] '+i.title+' — Status: '+i.status+', '+i.progress+'%, Team: '+i.team+(i.targetDate?', Target: '+i.targetDate:'')+'. Last update: '+(i.updates[0]?i.updates[0].text.slice(0,60):'None')).join(' | '));
+}
+
+function askAI(){
+  const due=getDueSoon();
+  const active=issues.filter(i=>i.status!=='Resolved');
+  sendPrompt('I have '+active.length+' active grid issues. URGENT — '+due.length+' deadline alerts: '+due.map(i=>i.id+': '+i.title+' ('+getDeadlineInfo(i).label+')').join(', ')+'. Help me plan this week\'s priorities and actions.');
+}
+
+renderTable();
+</script>
